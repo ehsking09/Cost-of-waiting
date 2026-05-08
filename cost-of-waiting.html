@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cost of Waiting to Buy | Tevin Nelson | Barrett Financial Group</title>
+  <meta name="description" content="See exactly how much waiting to buy a home could cost you. Free calculator by Tevin Nelson, Barrett Financial Group. NMLS #2564839." />
+  <meta property="og:title" content="The Real Cost of Waiting to Buy a Home" />
+  <meta property="og:description" content="Find out how rising rates, appreciation & rent are costing you. Free calculator by Tevin Nelson — Barrett Financial Group." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://www.barrettfinancial.com/tnelson" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="The Real Cost of Waiting to Buy a Home" />
+  <meta name="twitter:description" content="Use this free calculator to see what waiting is really costing you. By Tevin Nelson, NMLS #2564839." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@700;800;900&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { font-size: 16px; }
+    body { font-family: 'DM Sans', sans-serif; background: linear-gradient(160deg, #f0f6ff 0%, #e8f0fe 50%, #d4e4f7 100%); min-height: 100vh; }
+    input[type=range] { -webkit-appearance: none; appearance: none; background: transparent; }
+    input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; }
+    input[type=range]::-moz-range-thumb { border: none; background: transparent; }
+    @keyframes fadeUp { from { opacity:0; transform:translateY(14px); } to { opacity:1; transform:translateY(0); } }
+    @keyframes scaleIn { from { opacity:0; transform:scale(0.93); } to { opacity:1; transform:scale(1); } }
+    @keyframes spin { from { transform:rotate(0deg); } to { transform:rotate(360deg); } }
+    .fade-up { animation: fadeUp 0.4s cubic-bezier(.22,.68,0,1.2) both; }
+    .scale-in { animation: scaleIn 0.26s cubic-bezier(.22,.68,0,1.2) both; }
+    .spinning { animation: spin 1s linear infinite; display:inline-block; }
+    .card-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.7rem; }
+    .hovbtn { transition: opacity 0.15s, transform 0.15s; cursor: pointer; }
+    .hovbtn:hover { opacity: 0.88; transform: translateY(-1px); }
+    .ghostbtn { transition: background 0.15s; }
+    .ghostbtn:hover { background: rgba(30,91,181,0.07) !important; }
+    .site-link { transition: opacity 0.15s; }
+    .site-link:hover { opacity: 0.75; }
+    .field-input { transition: border-color 0.2s; }
+    .field-input:focus { border-color: #1e5bb5 !important; outline: none; }
+    .field-input:blur { border-color: #dbeafe !important; }
+    @media (max-width: 700px) {
+      .card-grid { grid-template-columns: 1fr !important; }
+      .main-layout { flex-direction: column !important; }
+      .left-col { flex: none !important; width: 100% !important; }
+    }
+    @media (max-width: 480px) {
+      .header-logo-row { flex-direction: column !important; align-items: flex-start !important; }
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect, useRef } = React;
+
+    const fmt$ = n => new Intl.NumberFormat("en-US", { style:"currency", currency:"USD", maximumFractionDigits:0 }).format(n);
+    const fmtPct = n => n.toFixed(2) + "%";
+
+    const FORMSPREE = "https://formspree.io/f/mykoddrr";
+    const WEBSITE   = "https://www.barrettfinancial.com/tnelson";
+
+    const C = {
+      navy:"#0a1628", navyMid:"#112240", navyLight:"#1a3a6b",
+      blue:"#1e5bb5", blueMid:"#2d7dd2", blueLight:"#5ba3e8",
+      bluePale:"#dbeafe", offWhite:"#f0f6ff",
+      white:"#ffffff", slate:"#64748b", slateLight:"#94a3b8", accent:"#38bdf8",
+    };
+
+    function Slider({ label, value, min, max, step, onChange, fmt, hint }) {
+      const pct = ((value - min) / (max - min)) * 100;
+      return (
+        <div style={{marginBottom:"1.4rem"}}>
+          <div style={{display:"flex",justifyContent:"space-between",alignItems:"baseline",marginBottom:"0.4rem"}}>
+            <label style={{fontSize:"0.7rem",letterSpacing:"0.12em",textTransform:"uppercase",color:C.slateLight}}>{label}</label>
+            <span style={{fontSize:"1.05rem",fontWeight:700,color:C.navy,fontFamily:"'Sora',sans-serif"}}>{fmt(value)}</span>
+          </div>
+          <div style={{position:"relative",height:"6px",background:C.bluePale,borderRadius:"3px"}}>
+            <div style={{position:"absolute",left:0,top:0,height:"100%",width:`${pct}%`,background:`linear-gradient(90deg,${C.blueMid},${C.blue})`,borderRadius:"3px",transition:"width 0.1s"}}/>
+            <input type="range" min={min} max={max} step={step} value={value}
+              onChange={e=>onChange(Number(e.target.value))}
+              style={{position:"absolute",top:"-7px",left:0,width:"100%",opacity:0,cursor:"pointer",height:"20px"}}/>
+            <div style={{position:"absolute",top:"-5px",left:`calc(${pct}% - 8px)`,width:"16px",height:"16px",borderRadius:"50%",background:C.blue,boxShadow:`0 1px 6px rgba(30,91,181,0.4)`,transition:"left 0.1s",pointerEvents:"none"}}/>
+          </div>
+          {hint && <p style={{fontSize:"0.67rem",color:C.slateLight,marginTop:"0.28rem"}}>{hint}</p>}
+        </div>
+      );
+    }
+
+    function Card({ label, value, sub, highlight, accent }) {
+      const dark = highlight || accent;
+      return (
+        <div style={{
+          background: highlight ? `linear-gradient(135deg,${C.navy},${C.navyLight})` : accent ? `linear-gradient(135deg,${C.blue},${C.blueMid})` : C.white,
+          border: dark ? "none" : `1.5px solid ${C.bluePale}`,
+          borderRadius:"14px", padding:"1rem 1.1rem",
+          boxShadow: dark ? "0 8px 24px rgba(10,22,40,0.22)" : `0 1px 4px rgba(30,91,181,0.06)`,
+        }}>
+          <p style={{fontSize:"0.63rem",letterSpacing:"0.1em",textTransform:"uppercase",color:dark?"rgba(255,255,255,0.65)":C.slate,marginBottom:"0.28rem"}}>{label}</p>
+          <p style={{fontSize:"1.2rem",fontWeight:800,color:dark?C.white:C.navy,lineHeight:1,fontFamily:"'Sora',sans-serif"}}>{value}</p>
+          {sub && <p style={{fontSize:"0.67rem",color:dark?"rgba(255,255,255,0.55)":C.slateLight,marginTop:"0.22rem"}}>{sub}</p>}
+        </div>
+      );
+    }
+
+    function Field({ label, type="text", value, onChange, placeholder }) {
+      return (
+        <div style={{marginBottom:"0.8rem"}}>
+          <label style={{display:"block",fontSize:"0.63rem",letterSpacing:"0.12em",textTransform:"uppercase",color:C.slate,marginBottom:"0.28rem"}}>{label}</label>
+          <input className="field-input" type={type} value={value} onChange={e=>onChange(e.target.value)} placeholder={placeholder}
+            style={{width:"100%",padding:"0.58rem 0.85rem",border:`1.5px solid ${C.bluePale}`,borderRadius:"9px",fontSize:"0.87rem",color:C.navy,background:C.offWhite,outline:"none",fontFamily:"'DM Sans',sans-serif"}}/>
+        </div>
+      );
+    }
+
+    function Select({ label, value, onChange, options }) {
+      return (
+        <div style={{marginBottom:"0.8rem"}}>
+          <label style={{display:"block",fontSize:"0.63rem",letterSpacing:"0.12em",textTransform:"uppercase",color:C.slate,marginBottom:"0.28rem"}}>{label}</label>
+          <select value={value} onChange={e=>onChange(e.target.value)}
+            style={{width:"100%",padding:"0.58rem 0.85rem",border:`1.5px solid ${C.bluePale}`,borderRadius:"9px",fontSize:"0.87rem",color:value?C.navy:C.slateLight,background:C.offWhite,outline:"none",appearance:"none",cursor:"pointer",fontFamily:"'DM Sans',sans-serif"}}>
+            <option value="">Select timeline...</option>
+            {options.map(o=><option key={o} value={o}>{o}</option>)}
+          </select>
+        </div>
+      );
+    }
+
+    const EmailIcon = () => (
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round">
+        <rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 7L2 7"/>
+      </svg>
+    );
+    const GlobeIcon = () => (
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+      </svg>
+    );
+    const CheckIcon = () => (
+      <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+        <circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>
+      </svg>
+    );
+
+    function App() {
+      const [homePrice,    setHomePrice]    = useState(450000);
+      const [downPct,      setDownPct]      = useState(10);
+      const [currentRate,  setCurrentRate]  = useState(6.75);
+      const [futureRate,   setFutureRate]   = useState(7.25);
+      const [appreciation, setAppreciation] = useState(4);
+      const [waitYears,    setWaitYears]    = useState(1);
+      const [rent,         setRent]         = useState(2200);
+      const [animated,     setAnimated]     = useState(false);
+      const didMount = useRef(false);
+
+      const [name,      setName]      = useState("");
+      const [email,     setEmail]     = useState("");
+      const [phone,     setPhone]     = useState("");
+      const [timeline,  setTimeline]  = useState("");
+      const [submitted, setSubmitted] = useState(false);
+      const [sending,   setSending]   = useState(false);
+      const [err,       setErr]       = useState("");
+      const [modal,     setModal]     = useState(false);
+
+      useEffect(() => {
+        if (!didMount.current) { didMount.current = true; setAnimated(true); return; }
+        setAnimated(false);
+        const t = setTimeout(() => setAnimated(true), 60);
+        return () => clearTimeout(t);
+      }, [homePrice, downPct, currentRate, futureRate, appreciation, waitYears, rent]);
+
+      // Calcs
+      const downNow    = homePrice * downPct / 100;
+      const loanNow    = homePrice - downNow;
+      const mr1        = currentRate / 100 / 12;
+      const pmtNow     = loanNow * (mr1 * Math.pow(1+mr1,360)) / (Math.pow(1+mr1,360)-1);
+      const futureHome = homePrice * Math.pow(1+appreciation/100, waitYears);
+      const downFuture = futureHome * downPct / 100;
+      const loanFuture = futureHome - downFuture;
+      const mr2        = futureRate / 100 / 12;
+      const pmtFuture  = loanFuture * (mr2 * Math.pow(1+mr2,360)) / (Math.pow(1+mr2,360)-1);
+      const extraMo    = pmtFuture - pmtNow;
+      const extra30    = extraMo * 360;
+      const rentPaid   = rent * 12 * waitYears;
+      const appGained  = futureHome - homePrice;
+      const extraDown  = downFuture - downNow;
+      const total      = rentPaid + appGained + (extraDown > 0 ? extraDown : 0);
+
+      const buildMsg = () =>
+`COST OF WAITING TO BUY — SUMMARY
+Tevin Nelson | Barrett Financial Group | NMLS #2564839
+${"=".repeat(46)}
+
+CLIENT
+Name:     ${name}
+Email:    ${email}
+Phone:    ${phone}
+Timeline: ${timeline}
+
+SCENARIO
+Home Price Today:          ${fmt$(homePrice)}
+Down Payment:              ${downPct}% (${fmt$(downNow)})
+Today's Rate:              ${fmtPct(currentRate)}
+Projected Future Rate:     ${fmtPct(futureRate)}
+Annual Appreciation:       ${fmtPct(appreciation)}
+Years Waiting:             ${waitYears}
+Monthly Rent:              ${fmt$(rent)}
+
+RESULTS
+Today's Monthly Payment:   ${fmt$(pmtNow)}
+Future Monthly Payment:    ${fmt$(pmtFuture)}
+Extra Per Month:           ${fmt$(extraMo)}
+Extra Over 30 Years:       ${fmt$(extra30)}
+Rent Paid Waiting:         ${fmt$(rentPaid)}
+Price Appreciation:        ${fmt$(appGained)}
+
+TOTAL COST OF WAITING:     ${fmt$(total)}
+${"=".repeat(46)}
+${WEBSITE}`;
+
+      const handleSubmit = async () => {
+        if (!name.trim())                    { setErr("Please enter your name."); return; }
+        if (!email.trim()||!email.includes("@")) { setErr("Please enter a valid email."); return; }
+        if (!phone.trim())                   { setErr("Please enter your phone number."); return; }
+        if (!timeline)                       { setErr("Please select your buying timeline."); return; }
+        setErr(""); setSending(true);
+        try {
+          const res = await fetch(FORMSPREE, {
+            method:"POST",
+            headers:{"Content-Type":"application/json","Accept":"application/json"},
+            body: JSON.stringify({
+              name, email, phone, timeline,
+              subject: `New Lead: ${name} — Cost of Waiting Calculator`,
+              message: buildMsg(),
+              home_price:      fmt$(homePrice),
+              down_payment:    `${downPct}% (${fmt$(downNow)})`,
+              todays_rate:     fmtPct(currentRate),
+              future_rate:     fmtPct(futureRate),
+              appreciation:    fmtPct(appreciation),
+              years_waiting:   waitYears,
+              monthly_rent:    fmt$(rent),
+              payment_today:   fmt$(pmtNow),
+              payment_future:  fmt$(pmtFuture),
+              extra_per_month: fmt$(extraMo),
+              extra_30yr:      fmt$(extra30),
+              rent_paid:       fmt$(rentPaid),
+              price_apprecn:   fmt$(appGained),
+              total_cost:      fmt$(total),
+            }),
+          });
+          if (res.ok) { setSubmitted(true); setModal(false); }
+          else {
+            const d = await res.json();
+            setErr(d?.errors?.[0]?.message || "Something went wrong. Please try again.");
+          }
+        } catch(e) {
+          setErr("Network error. Please check your connection and try again.");
+        } finally { setSending(false); }
+      };
+
+      const LeadForm = ({ inModal }) => (
+        <div>
+          {!inModal && (
+            <>
+              <div style={{display:"flex",alignItems:"center",gap:"0.5rem",marginBottom:"0.3rem"}}>
+                <div style={{width:"3px",height:"16px",borderRadius:"2px",background:`linear-gradient(${C.blue},${C.accent})`}}/>
+                <p style={{fontSize:"0.63rem",letterSpacing:"0.14em",textTransform:"uppercase",color:C.blue,fontWeight:700}}>Free Consultation</p>
+              </div>
+              <p style={{fontSize:"0.82rem",color:C.navy,fontWeight:600,marginBottom:"0.2rem"}}>Ready to explore your options?</p>
+              <p style={{fontSize:"0.75rem",color:C.slate,marginBottom:"1rem",lineHeight:1.55}}>Tevin will reach out within 24 hours to walk you through your best path to homeownership.</p>
+            </>
+          )}
+          <Field label="Full Name" value={name} onChange={setName} placeholder="Jane Smith"/>
+          <Field label="Email Address" type="email" value={email} onChange={setEmail} placeholder="jane@email.com"/>
+          <Field label="Phone Number" type="tel" value={phone} onChange={setPhone} placeholder="(555) 000-0000"/>
+          <Select label="Buying Timeline" value={timeline} onChange={setTimeline}
+            options={["Within 3 months","3–6 months","6–12 months","1–2 years","Just exploring"]}/>
+          {err && (
+            <div style={{background:"#fef2f2",border:"1px solid #fca5a5",borderRadius:"8px",padding:"0.5rem 0.75rem",marginBottom:"0.6rem"}}>
+              <span style={{fontSize:"0.75rem",color:"#dc2626"}}>⚠ {err}</span>
+            </div>
+          )}
+          <button className="hovbtn" onClick={handleSubmit} disabled={sending}
+            style={{width:"100%",padding:"0.82rem",background:sending?C.slateLight:`linear-gradient(135deg,${C.navy},${C.blue})`,color:C.white,border:"none",borderRadius:"11px",fontSize:"0.9rem",fontWeight:700,cursor:sending?"not-allowed":"pointer",fontFamily:"'DM Sans',sans-serif",boxShadow:sending?"none":`0 4px 14px rgba(30,91,181,0.28)`,display:"flex",alignItems:"center",justifyContent:"center",gap:"0.5rem"}}>
+            {sending ? (<><span className="spinning">↻</span> Sending...</>) : "Submit & Send to Tevin →"}
+          </button>
+          <p style={{fontSize:"0.61rem",color:C.slateLight,marginTop:"0.55rem",textAlign:"center",lineHeight:1.5}}>
+            Your info goes directly to Tevin. No spam, ever.
+          </p>
+        </div>
+      );
+
+      const cards = [
+        {label:"Today's Monthly Payment", value:fmt$(pmtNow),    sub:`${fmt$(loanNow)} @ ${fmtPct(currentRate)}`},
+        {label:"Future Monthly Payment",  value:fmt$(pmtFuture), sub:`${fmt$(loanFuture)} @ ${fmtPct(futureRate)}`},
+        {label:"Extra Per Month (Future)",value:fmt$(extraMo),   sub:"Higher payment if you wait", accent:extraMo>0},
+        {label:"Extra Over 30 Years",     value:fmt$(extra30),   sub:"Cumulative extra payments"},
+        {label:"Rent Paid While Waiting", value:fmt$(rentPaid),  sub:`${waitYears} yr${waitYears>1?"s":""} × ${fmt$(rent)}/mo`},
+        {label:"Home Price Appreciation", value:fmt$(appGained), sub:`At ${fmtPct(appreciation)}/yr`, highlight:true},
+      ];
+
+      return (
+        <div style={{minHeight:"100vh",fontFamily:"'DM Sans',sans-serif"}}>
+
+          {/* HEADER */}
+          <div style={{background:`linear-gradient(135deg,${C.navy} 0%,${C.navyMid} 55%,${C.navyLight} 100%)`,padding:"1.6rem 1.8rem 1.5rem",position:"relative",overflow:"hidden"}}>
+            <div style={{position:"absolute",top:"-60px",right:"-50px",width:"220px",height:"220px",borderRadius:"50%",background:"rgba(91,163,232,0.1)",pointerEvents:"none"}}/>
+            <div style={{position:"absolute",bottom:"-40px",left:"45%",width:"130px",height:"130px",borderRadius:"50%",background:"rgba(56,189,248,0.07)",pointerEvents:"none"}}/>
+
+            {/* Logo row */}
+            <div className="header-logo-row" style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:"1.3rem",flexWrap:"wrap",gap:"0.75rem"}}>
+              <div style={{display:"flex",alignItems:"center",gap:"0.85rem"}}>
+                <div style={{width:"52px",height:"52px",borderRadius:"14px",background:`linear-gradient(135deg,${C.blue},${C.blueMid})`,display:"flex",alignItems:"center",justifyContent:"center",boxShadow:"0 4px 18px rgba(30,91,181,0.45)",flexShrink:0,border:"1.5px solid rgba(91,163,232,0.3)"}}>
+                  <span style={{fontFamily:"'Sora',sans-serif",fontWeight:900,fontSize:"1.4rem",color:C.white}}>TN</span>
+                </div>
+                <div>
+                  <p style={{fontFamily:"'Sora',sans-serif",fontSize:"1.05rem",fontWeight:800,color:C.white,lineHeight:1.15}}>Tevin Nelson</p>
+                  <p style={{fontSize:"0.63rem",color:"rgba(255,255,255,0.5)",letterSpacing:"0.08em",marginTop:"0.1rem"}}>Barrett Financial Group · NMLS #2564839</p>
+                  <a href={WEBSITE} target="_blank" rel="noopener noreferrer" className="site-link"
+                    style={{display:"inline-flex",alignItems:"center",gap:"0.3rem",fontSize:"0.62rem",color:C.accent,marginTop:"0.2rem",textDecoration:"none"}}>
+                    <GlobeIcon/> barrettfinancial.com/tnelson
+                  </a>
+                </div>
+              </div>
+              <button className="hovbtn" onClick={()=>!submitted&&setModal(true)}
+                style={{display:"flex",alignItems:"center",gap:"0.45rem",background:submitted?"rgba(56,189,248,0.15)":`linear-gradient(135deg,${C.blue},${C.blueMid})`,border:submitted?`1.5px solid ${C.accent}`:"none",borderRadius:"11px",padding:"0.6rem 1.1rem",color:C.white,fontFamily:"'DM Sans',sans-serif",fontSize:"0.8rem",fontWeight:700,cursor:submitted?"default":"pointer",boxShadow:submitted?"none":"0 4px 16px rgba(30,91,181,0.35)",whiteSpace:"nowrap"}}>
+                <EmailIcon/>
+                {submitted ? "✓ Info Received!" : "Get My Summary"}
+              </button>
+            </div>
+
+            <p style={{fontSize:"0.65rem",letterSpacing:"0.2em",textTransform:"uppercase",color:C.accent,marginBottom:"0.35rem"}}>Mortgage Planning Tool</p>
+            <h1 style={{fontSize:"clamp(1.5rem,4vw,2.15rem)",fontFamily:"'Sora',sans-serif",color:C.white,fontWeight:900,lineHeight:1.15,maxWidth:"480px"}}>
+              The Real Cost of <span style={{color:C.accent}}>Waiting to Buy</span>
+            </h1>
+            <p style={{color:"rgba(255,255,255,0.48)",fontSize:"0.79rem",marginTop:"0.45rem",maxWidth:"360px",lineHeight:1.65}}>
+              See how rising rates, appreciation, and rent quietly erode your buying power.
+            </p>
+          </div>
+
+          {/* BODY */}
+          <div className="main-layout" style={{display:"flex",gap:"1.4rem",padding:"1.6rem 1.4rem",maxWidth:"940px",margin:"0 auto"}}>
+
+            {/* LEFT */}
+            <div className="left-col" style={{flex:"0 0 295px",minWidth:0}}>
+              <div style={{background:C.white,borderRadius:"18px",padding:"1.4rem 1.3rem",boxShadow:`0 2px 14px rgba(30,91,181,0.08)`,border:`1.5px solid ${C.bluePale}`,marginBottom:"1rem"}}>
+                <div style={{display:"flex",alignItems:"center",gap:"0.5rem",marginBottom:"1.1rem"}}>
+                  <div style={{width:"3px",height:"16px",borderRadius:"2px",background:`linear-gradient(${C.blue},${C.accent})`}}/>
+                  <p style={{fontSize:"0.63rem",letterSpacing:"0.14em",textTransform:"uppercase",color:C.blue,fontWeight:700}}>Your Scenario</p>
+                </div>
+                <Slider label="Home Price"            value={homePrice}    min={100000} max={2000000} step={5000}  onChange={setHomePrice}    fmt={fmt$}    hint={`${fmt$(homePrice*downPct/100)} down today`}/>
+                <Slider label="Down Payment"           value={downPct}      min={3}      max={30}      step={1}     onChange={setDownPct}      fmt={v=>v+"%"}/>
+                <Slider label="Today's Rate"           value={currentRate}  min={3}      max={12}      step={0.125} onChange={setCurrentRate}  fmt={fmtPct}/>
+                <Slider label="Projected Future Rate"  value={futureRate}   min={3}      max={12}      step={0.125} onChange={setFutureRate}   fmt={fmtPct}/>
+                <Slider label="Annual Appreciation"    value={appreciation} min={0}      max={15}      step={0.5}   onChange={setAppreciation} fmt={fmtPct}/>
+                <Slider label="Years to Wait"          value={waitYears}    min={1}      max={10}      step={1}     onChange={setWaitYears}    fmt={v=>v+(v===1?" year":" years")}/>
+                <Slider label="Current Monthly Rent"   value={rent}         min={500}    max={8000}    step={50}    onChange={setRent}         fmt={fmt$}    hint="Rent paid while waiting"/>
+              </div>
+
+              {!submitted ? (
+                <div style={{background:C.white,borderRadius:"18px",padding:"1.4rem 1.3rem",boxShadow:`0 2px 14px rgba(30,91,181,0.08)`,border:`1.5px solid ${C.bluePale}`}}>
+                  <LeadForm/>
+                </div>
+              ) : (
+                <div className="scale-in" style={{background:`linear-gradient(135deg,${C.navy},${C.navyLight})`,borderRadius:"18px",padding:"1.6rem",textAlign:"center",boxShadow:`0 8px 28px rgba(10,22,40,0.22)`}}>
+                  <div style={{display:"flex",justifyContent:"center",marginBottom:"0.6rem"}}><CheckIcon/></div>
+                  <p style={{fontFamily:"'Sora',sans-serif",fontSize:"1rem",color:C.white,fontWeight:800,marginBottom:"0.35rem"}}>Got it, {name.split(" ")[0]}!</p>
+                  <p style={{fontSize:"0.75rem",color:"rgba(255,255,255,0.58)",lineHeight:1.65,marginBottom:"1rem"}}>Your info was sent directly to Tevin. Expect a reply within 24 hours.</p>
+                  <a href={WEBSITE} target="_blank" rel="noopener noreferrer"
+                    style={{display:"inline-flex",alignItems:"center",gap:"0.35rem",fontSize:"0.7rem",color:C.accent,textDecoration:"none",background:"rgba(56,189,248,0.1)",padding:"0.45rem 0.9rem",borderRadius:"8px",border:"1px solid rgba(56,189,248,0.25)"}}>
+                    <GlobeIcon/> Visit My Website
+                  </a>
+                </div>
+              )}
+            </div>
+
+            {/* RIGHT */}
+            <div style={{flex:1,minWidth:0}}>
+              <div className={animated?"fade-up":""} style={{background:`linear-gradient(135deg,${C.navy},${C.navyLight})`,borderRadius:"18px",padding:"1.4rem 1.5rem",marginBottom:"0.85rem",boxShadow:`0 8px 30px rgba(10,22,40,0.22)`,position:"relative",overflow:"hidden"}}>
+                <div style={{position:"absolute",top:"-30px",right:"-30px",width:"120px",height:"120px",borderRadius:"50%",background:"rgba(56,189,248,0.08)",pointerEvents:"none"}}/>
+                <p style={{fontSize:"0.63rem",letterSpacing:"0.18em",textTransform:"uppercase",color:C.accent,marginBottom:"0.35rem"}}>
+                  Total Estimated Cost of Waiting {waitYears} Yr{waitYears>1?"s":""}
+                </p>
+                <p style={{fontSize:"clamp(1.9rem,5vw,2.85rem)",fontWeight:900,color:C.white,fontFamily:"'Sora',sans-serif",lineHeight:1}}>{fmt$(total)}</p>
+                <p style={{fontSize:"0.71rem",color:"rgba(255,255,255,0.45)",marginTop:"0.42rem",lineHeight:1.65}}>
+                  Rent ({fmt$(rentPaid)}) + Appreciation ({fmt$(appGained)}){extraDown>0?` + Extra Down (${fmt$(extraDown)})`:""}
+                </p>
+              </div>
+
+              <div className={`card-grid${animated?" fade-up":""}`} style={{animationDelay:"0.07s"}}>
+                {cards.map((c,i)=><Card key={i} {...c}/>)}
+              </div>
+
+              <div className={animated?"fade-up":""} style={{marginTop:"0.85rem",background:C.white,border:`1.5px solid ${C.bluePale}`,borderLeft:`4px solid ${C.blue}`,borderRadius:"14px",padding:"1rem 1.2rem",animationDelay:"0.12s"}}>
+                <p style={{fontSize:"0.63rem",letterSpacing:"0.12em",textTransform:"uppercase",color:C.blue,marginBottom:"0.38rem",fontWeight:700}}>Key Insight</p>
+                <p style={{fontSize:"0.84rem",color:C.navyMid,lineHeight:1.72}}>
+                  {extraMo > 0
+                    ? `Waiting ${waitYears} year${waitYears>1?"s":""} could mean a monthly payment ${fmt$(extraMo)} higher — that's ${fmt$(extraMo*12)}/year more for the full life of your loan. Meanwhile, the home may rise by ${fmt$(appGained)}, requiring a larger down payment.`
+                    : `Even with a lower projected rate, waiting ${waitYears} year${waitYears>1?"s":""} still costs ${fmt$(rentPaid)} in rent and ${fmt$(appGained)} in appreciation you won't capture as equity.`}
+                </p>
+              </div>
+
+              <div style={{display:"flex",gap:"0.7rem",marginTop:"0.85rem",flexWrap:"wrap"}}>
+                <button className="hovbtn" onClick={()=>!submitted&&setModal(true)}
+                  style={{flex:1,minWidth:"170px",padding:"0.78rem 1rem",background:submitted?`rgba(30,91,181,0.1)`:`linear-gradient(135deg,${C.blue},${C.blueMid})`,color:submitted?C.blue:C.white,border:submitted?`1.5px solid ${C.blue}`:"none",borderRadius:"11px",fontSize:"0.85rem",fontWeight:700,cursor:submitted?"default":"pointer",fontFamily:"'DM Sans',sans-serif",display:"flex",alignItems:"center",justifyContent:"center",gap:"0.45rem",boxShadow:submitted?"none":`0 4px 14px rgba(30,91,181,0.3)`}}>
+                  <EmailIcon/>{submitted?"✓ Info Received!":"Get My Summary"}
+                </button>
+                <a href={WEBSITE} target="_blank" rel="noopener noreferrer" className="ghostbtn"
+                  style={{flex:1,minWidth:"150px",padding:"0.78rem 1rem",background:"transparent",color:C.blue,border:`1.5px solid ${C.blue}`,borderRadius:"11px",fontSize:"0.85rem",fontWeight:700,fontFamily:"'DM Sans',sans-serif",display:"flex",alignItems:"center",justifyContent:"center",gap:"0.4rem",textDecoration:"none"}}>
+                  <GlobeIcon/> Visit My Website
+                </a>
+              </div>
+
+              <p style={{fontSize:"0.61rem",color:C.slateLight,marginTop:"0.75rem",lineHeight:1.65,textAlign:"center"}}>
+                For illustrative purposes only. Not a loan commitment. All figures are estimates. Contact Tevin Nelson (NMLS #2564839) at Barrett Financial Group for personalized advice.
+              </p>
+            </div>
+          </div>
+
+          {/* MODAL */}
+          {modal && !submitted && (
+            <div onClick={e=>e.target===e.currentTarget&&setModal(false)}
+              style={{position:"fixed",inset:0,background:"rgba(10,22,40,0.65)",zIndex:200,display:"flex",alignItems:"center",justifyContent:"center",padding:"1.5rem"}}>
+              <div className="scale-in" style={{background:C.white,borderRadius:"22px",padding:"1.8rem",maxWidth:"400px",width:"100%",boxShadow:"0 24px 64px rgba(10,22,40,0.35)"}}>
+                <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start",marginBottom:"1.1rem"}}>
+                  <div>
+                    <p style={{fontFamily:"'Sora',sans-serif",fontSize:"1.2rem",fontWeight:900,color:C.navy}}>Get Your Summary</p>
+                    <p style={{fontSize:"0.74rem",color:C.slate,marginTop:"0.2rem",lineHeight:1.5}}>Tevin will reach out within 24 hours with your personalized plan.</p>
+                  </div>
+                  <button onClick={()=>setModal(false)} style={{background:"none",border:"none",cursor:"pointer",fontSize:"1.2rem",color:C.slateLight,marginLeft:"0.5rem",lineHeight:1}}>✕</button>
+                </div>
+                <LeadForm inModal/>
+              </div>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById("root"));
+    root.render(<App/>);
+  </script>
+</body>
+</html>
